@@ -15,19 +15,12 @@ export default async function StagePage({
   }>;
 }) {
   const { ageGroup, topicSlug, stage: stageParam } = await params;
-  const topic = curriculum[ageGroup]?.[topicSlug];
+  const topics = curriculum[ageGroup];
+  const topic = topics && Object.hasOwn(topics, topicSlug) ? topics[topicSlug] : undefined;
 
   if (!topic || !isStageSlug(stageParam)) {
     notFound();
   }
 
-  return (
-    <LessonStepPage
-      ageGroup={ageGroup}
-      topicSlug={topicSlug}
-      topic={topic}
-      stageSlug={stageParam}
-      stage={topic.stages[stageParam]}
-    />
-  );
+  return <LessonStepPage ageGroup={ageGroup} topicSlug={topicSlug} topic={topic} stageSlug={stageParam} />;
 }

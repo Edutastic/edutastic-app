@@ -60,7 +60,7 @@ export const mathTopics = [
     progress: 30,
   },
   {
-    name: "Giants Garden",
+    name: "Giants’ Garden",
     emoji: "🌻",
     description: "Discover big and small things and compare their sizes!",
     difficulty: "Medium",
