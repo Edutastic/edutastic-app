@@ -31,6 +31,18 @@ export default async function MathAgeGroupPage({
         <h1 className="mt-3 text-4xl font-bold sm:text-6xl">Welcome to the {group.blurb}!</h1>
         <p className="mt-3 max-w-2xl text-lg text-white/90">Choose a topic and start learning one step at a time.</p>
       </section>
+      {ageGroup === "4-5" && (
+        <section className="ed-card space-y-4 p-5 sm:p-6" aria-labelledby="math-checks">
+          <div>
+            <h2 id="math-checks" className="text-2xl font-semibold">Counting and shapes check</h2>
+            <p className="text-ink-soft">Try two questions before and after Number Forest and Shape Castle.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/subjects/math/4-5/assessment/baseline" className="ed-btn ed-btn-bolt">Before you start →</Link>
+            <Link href="/subjects/math/4-5/assessment/final" className="ed-btn ed-btn-sun">Final adventure check →</Link>
+          </div>
+        </section>
+      )}
       <section className="grid gap-5 sm:grid-cols-2">
         {Object.entries(topics).map(([topicSlug, topic], index) => (
           <Link
@@ -45,7 +57,7 @@ export default async function MathAgeGroupPage({
             <h2 className="mt-5 text-3xl font-semibold">{topic.title}</h2>
             <p className="mt-2 text-lg text-grape-900/75">{topic.description}</p>
             <ProgressBar value={0} label={topic.title + " progress"} className="mt-5" />
-            <p className="mt-4 font-display text-lg font-semibold">Explore topic →</p>
+            <p className="mt-4 font-display font-semibold">Explore topic →</p>
           </Link>
         ))}
       </section>

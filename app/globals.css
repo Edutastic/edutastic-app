@@ -385,6 +385,10 @@ h1, h2, h3, h4, .font-display {
 
 .ed-float { animation: ed-float 5s ease-in-out infinite; }
 .ed-float-slow { animation: ed-float 7s ease-in-out infinite; }
+.ed-choice { min-width: 6rem; min-height: 6rem; border: 3px solid var(--line); border-radius: 1.5rem; background: white; color: #26106a; padding: 1rem; font-family: var(--font-fredoka), "Trebuchet MS", sans-serif; font-size: 1.35rem; font-weight: 700; box-shadow: 0 5px 0 rgba(38,16,106,.12); transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.ed-choice:hover, .ed-choice:focus-visible { transform: translateY(-4px); border-color: var(--grape); outline: none; }
+.ed-choice.is-correct { border-color: #2fd6a0; background: #d9faee; }
+.ed-choice.is-wrong { border-color: #ff836f; background: #fff0ed; }
 .ed-pop { animation: ed-pop 0.45s ease both; }
 .ed-wiggle { animation: ed-wiggle 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
 .ed-twinkle { animation: ed-twinkle 2.6s ease-in-out infinite; }
@@ -399,4 +403,22 @@ h1, h2, h3, h4, .font-display {
 .ed-input[aria-invalid="true"] { border-color: #ff6b6b; }
 .ed-input::placeholder { color: var(--ink-soft); opacity: 0.7; }
 
+/* ---------- Number Forest storybook ---------- */
+.ed-story-art { position: relative; min-height: 320px; overflow: hidden; isolation: isolate; }
+.ed-story-sunrise { background: linear-gradient(180deg, #8ed8ff 0%, #d8f5ff 62%, #fff1b9 100%); }
+.ed-story-meadow { background: linear-gradient(180deg, #b9e8ff 0%, #e9f8ff 58%, #b6efd7 100%); }
+.ed-story-apple { background: linear-gradient(180deg, #a5d9ff 0%, #eaf6ff 58%, #b9ebcf 100%); }
+.ed-story-night { background: linear-gradient(180deg, #21185d 0%, #5e54aa 66%, #9bdfce 100%); }
+.ed-story-celebrate { background: linear-gradient(180deg, #ffc7e4 0%, #fff1bf 58%, #b9efd7 100%); }
+.ed-story-ground { position: absolute; z-index: -1; bottom: -56px; left: -5%; width: 110%; height: 150px; border-radius: 50% 50% 0 0; background: #55c48e; box-shadow: inset 0 14px 0 rgba(255,255,255,.2); }
+.ed-story-art-row { position: absolute; inset: 70px 8% 40px; display: flex; align-items: center; justify-content: center; gap: clamp(.6rem, 5vw, 3.5rem); }
+.ed-story-character { position: relative; z-index: 2; display: grid; place-items: center; font-size: clamp(3.5rem, 10vw, 7rem); filter: drop-shadow(0 8px 3px rgba(38,16,106,.15)); }
+.ed-story-spark { position: absolute; color: #fff; font-size: 2rem; animation: ed-twinkle 2s ease-in-out infinite; }.ed-story-spark-one { top: 28px; left: 15%; }.ed-story-spark-two { top: 82px; right: 17%; animation-delay: .7s; }
+.ed-story-cloud { position: absolute; width: 135px; height: 42px; border-radius: 999px; background: rgba(255,255,255,.68); }.ed-story-cloud::before,.ed-story-cloud::after { content:""; position:absolute; bottom:8px; border-radius:50%; background:inherit; }.ed-story-cloud::before { left:25px; width:62px; height:62px; }.ed-story-cloud::after { left:72px; width:48px; height:48px; }.ed-story-cloud-one { top: 48px; left: 7%; }.ed-story-cloud-two { top: 118px; right: 6%; transform:scale(.7); opacity:.7; }
+.ed-story-dot { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-soft); font-family: var(--font-fredoka), sans-serif; font-weight: 700; }.ed-story-dot.is-active { background: #6234e0; color: #fff; border-color: #6234e0; box-shadow: 0 3px 0 #3a1c91; }
+@media (max-width: 640px) { .ed-story-art { min-height: 240px; }.ed-story-art-row { top: 46px; }.ed-story-character { font-size: 3.5rem; }.ed-story-dot { width: 30px; height: 30px; } }
 
+/* Leave room for the mobile tab bar */
+@media (max-width: 767px) {
+  main { padding-bottom: 5.5rem; }
+}
