@@ -33,7 +33,7 @@ export default function Home() {
               <span className="ed-chip">⚡ {learner.xp.toLocaleString()} XP</span>
             </div>
             <div className="flex flex-wrap gap-3 pt-1">
-              <Button href="/game" variant="sun" size="lg">▶ Continue playing</Button>
+              <Button href="/game" variant="sun" size="lg">▶ Play Number Train</Button>
               <Button href="/subjects" variant="white" size="lg">Pick a subject</Button>
             </div>
           </div>
@@ -63,15 +63,14 @@ export default function Home() {
             </Link>
           </section>
 
-          {/* Daily challenge */}
+          {/* Number Train */}
           <section>
             <div className="ed-tint ed-tint-sun relative overflow-hidden p-6">
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-white text-5xl shadow-[0_5px_0_rgba(38,16,106,0.15)] ed-float">🎁</div>
+                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-white text-5xl shadow-[0_5px_0_rgba(38,16,106,0.15)] ed-float" aria-hidden="true">🚂</div>
                 <div className="flex-1">
-                  <span className="ed-chip ed-chip-coral">⏳ Daily challenge</span>
-                  <h3 className="mt-1 text-2xl font-semibold">Today&apos;s surprise challenge</h3>
-                  <p className="text-grape-900/75">Finish it to earn bonus stars. (Placeholder challenge)</p>
+                  <h3 className="mt-1 text-2xl font-semibold">Number Train</h3>
+                  <p className="text-grape-900/75">Solve a puzzle in every train car.</p>
                 </div>
                 <Button href="/game" variant="coral">Play now</Button>
               </div>
@@ -83,12 +82,12 @@ export default function Home() {
             <SectionHeading title="Recently played" />
             <div className="grid gap-4 sm:grid-cols-3">
               {recentActivities.map((a) => (
-                <Link key={a.title} href="/game" className="ed-card ed-card-hover block p-4 text-center no-underline">
+                <div key={a.title} className="ed-card p-4 text-center">
                   <div className="mx-auto mb-2 grid h-16 w-16 place-items-center rounded-2xl bg-grape-100 text-4xl">{a.emoji}</div>
                   <p className="font-display text-lg font-semibold leading-tight">{a.title}</p>
                   <p className="mb-2 text-sm text-ink-soft">{a.when}</p>
                   <Stars count={a.stars} />
-                </Link>
+                </div>
               ))}
             </div>
           </section>
