@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Number Train</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f8f2e6; }
+    body { font: 600 16px system-ui, sans-serif; color: #204e49; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+    canvas:focus-visible { outline: 2px solid #24554d; outline-offset: -2px; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 1rem; text-align: center; background: #f8f2e6; }
+    #loading[hidden] { display: none; }
+    progress { width: min(16rem, 75vw); margin: 0 auto; accent-color: #24554d; }
+  </style>
+
+</head>
+<body>
+  <canvas id="canvas" aria-label="Number Train game" tabindex="0">Your browser needs canvas support to play.</canvas>
+  <div id="loading" role="status" aria-live="polite">
+    <p id="message">Loading Number Train…</p>
+    <progress id="download" aria-label="Game download"></progress>
+    <noscript>Turn on JavaScript to play Number Train.</noscript>
+  </div>
+  <script>
+    (() => {
+      const MAX_CARS = 6;
+      const profile = new URLSearchParams(location.hash.slice(1)).get("profile") ?? "";
+      const profileId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(profile) ? profile : "guest";
+      const progressKey = "edutastic:number-train:cars:" + profileId;
+
+      function publish(data) {
+        if (window.parent !== window) {
+          window.parent.postMessage(data, location.origin);
+        }
+      }
+
+      function getProgress() {
+        try {
+          const value = Number(localStorage.getItem(progressKey));
+          return Number.isInteger(value) && value >= 0 && value <= MAX_CARS ? value : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      window.edutasticNumberTrain = {
+        getProgress,
+        reportProgress(carsCompleted) {
+          if (!Number.isInteger(carsCompleted) || carsCompleted < 0 || carsCompleted > MAX_CARS) {
+            return;
+          }
+          let saved = false;
+          try {
+            const next = Math.max(getProgress(), carsCompleted);
+            localStorage.setItem(progressKey, String(next));
+            saved = true;
+          } catch {
+            // The game can still be played if browser storage is unavailable.
+          }
+          publish({ type: "edutastic:number-train-progress", carsCompleted, saved });
+        }
+      };
+
+      window.addEventListener("load", async () => {
+        const loading = document.getElementById("loading");
+        const message = document.getElementById("message");
+        const download = document.getElementById("download");
+        try {
+          if (typeof Engine === "undefined") {
+            throw new Error("Godot Web runtime did not load");
+          }
+          const missing = Engine.getMissingFeatures({ threads: false });
+          if (missing.length) {
+            message.textContent = "Number Train needs a browser with WebGL 2 support.";
+            download.hidden = true;
+            publish({ type: "edutastic:number-train-error" });
+            return;
+          }
+          const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2876240,"index.wasm":39514754},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4});
+          await engine.startGame({
+            onProgress(current, total) {
+              if (total > 0) {
+                download.max = total;
+                download.value = current;
+              }
+            }
+          });
+          loading.hidden = true;
+        } catch (error) {
+          console.error(error);
+          message.textContent = "Number Train could not load. Refresh the game to try again.";
+          download.hidden = true;
+          publish({ type: "edutastic:number-train-error" });
+        }
+      });
+    })();
+  </script>
+  <script src="index.js" defer></script>
+</body>
+</html>

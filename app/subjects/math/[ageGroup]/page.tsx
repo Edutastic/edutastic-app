@@ -43,6 +43,14 @@ export default async function MathAgeGroupPage({
           </div>
         </section>
       )}
+      {ageGroup === "4-5" && (
+        <Link href="/game" className="ed-tint ed-tint-mint ed-card-hover block p-6 no-underline">
+          <span className="text-4xl" aria-hidden="true">🚂</span>
+          <h2 className="mt-3 text-3xl font-semibold">Number Train</h2>
+          <p className="mt-2 text-grape-900/75">Count, sort and solve puzzles in six train cars.</p>
+          <p className="mt-4 font-display text-lg font-semibold">Play Number Train →</p>
+        </Link>
+      )}
       <section className="grid gap-5 sm:grid-cols-2">
         {Object.entries(topics).map(([topicSlug, topic], index) => (
           <Link

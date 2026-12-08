@@ -1,3 +1,4 @@
+import NumberTrainProgress from "../../components/Game/NumberTrainProgress";
 import Stars from "../../components/ui/Stars";
 import Button from "../../components/ui/Button";
 import ProgressBar from "../../components/ui/ProgressBar";
@@ -7,7 +8,7 @@ import { learner, weekly, skills, stages, badges } from "../../lib/sampleData";
 
 export const metadata = { title: "Progress – Edutastic" };
 
-/* Progress dashboard – every number here is sample data. */
+/* The general learning stats still use sample data. */
 export default function ProgressPage() {
   const max = Math.max(...weekly.map((w) => w.minutes), 1);
   const totalMin = weekly.reduce((a, w) => a + w.minutes, 0);
@@ -43,7 +44,7 @@ export default function ProgressPage() {
         </div>
       </section>
 
-
+      <NumberTrainProgress />
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Weekly activity */}

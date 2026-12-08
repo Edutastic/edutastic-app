@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Godot Web runtime and audio worklets.
+    "public/games/number-train/*.js",
   ]),
 ]);
 
