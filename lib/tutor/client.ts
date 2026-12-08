@@ -9,7 +9,8 @@ export async function askTutor(request: TutorClientRequest): Promise<TutorReply>
   });
 
   if (!response.ok) {
-    throw new Error(`Tutor unavailable (${response.status})`);
+    const result = await response.json().catch(() => null) as { message?: string } | null;
+    throw new Error(result?.message ?? `Tutor unavailable (${response.status})`);
   }
 
   return (await response.json()) as TutorReply;

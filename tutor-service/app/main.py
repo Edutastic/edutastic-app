@@ -16,7 +16,13 @@ def build_service() -> TutorService:
         model = os.getenv("TUTOR_MODEL")
         if not model:
             raise RuntimeError("Set TUTOR_MODEL to a model you pulled in Ollama (see README).")
-        wording = OllamaWording(model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
+        wording = OllamaWording(
+            model,
+            os.getenv("OLLAMA_URL", "http://host.docker.internal:11434"),
+            timeout=float(os.getenv("OLLAMA_TIMEOUT", "30")),
+            max_tokens=int(os.getenv("OLLAMA_MAX_TOKENS", "120")),
+            persona=os.getenv("FELIX_SYSTEM_PROMPT", ""),
+        )
     store = None
     if os.getenv("TUTOR_DB"):
         from .store_sqlite import SqliteProgressStore

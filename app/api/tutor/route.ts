@@ -2,8 +2,7 @@ import { headers } from "next/headers";
 import { auth } from "../../../lib/auth";
 import { prisma } from "../../../lib/prisma";
 
-// Address of the Python tutor service (tutor-service/). Add TUTOR_URL to .env if it runs elsewhere.
-const TUTOR_URL = process.env.TUTOR_URL ?? "http://localhost:8000";
+const TUTOR_URL = process.env.TUTOR_URL ?? "http://tutor:8000";
 
 const EVENTS = [
   "session_start",
@@ -16,8 +15,6 @@ const EVENTS = [
 ] as const;
 const CONFIDENCE = ["sure", "not_sure", "guessing", "none"] as const;
 
-// The tutor only accepts letters, spaces, hyphens and apostrophes in a name.
-// A nickname with digits or symbols falls back to a neutral word.
 function tutorName(nickname: string): string {
   const trimmed = nickname.trim().slice(0, 30);
   return /^[\p{L}][\p{L} '-]*$/u.test(trimmed) ? trimmed : "friend";
@@ -57,7 +54,6 @@ export async function POST(request: Request) {
     return Response.json({ message: "event and childProfileId are required." }, { status: 400 });
   }
 
-  // The child must belong to the logged-in parent.
   const child = await prisma.childProfile.findFirst({
     where: { id: body.childProfileId, parentId: parentAccount.id },
     select: { id: true, nickname: true, ageGroupKey: true },
@@ -78,6 +74,9 @@ export async function POST(request: Request) {
     attempt_number: whole(body.attemptNumber, 1, 99, 1),
     hints_used: whole(body.hintsUsed, 0, 2, 0),
     confidence: CONFIDENCE.find((c) => c === body.confidence) ?? "none",
+    hint_text: text(body.hintText, 300),
+    success_text: text(body.successText, 300),
+    correct_answer: text(body.correctAnswer, 100),
   };
 
   try {
@@ -85,14 +84,17 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(tutorRequest),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(60_000),
     });
 
     if (!reply.ok) {
+      const detail = await reply.text();
+      console.error("Tutor service rejected the request:", reply.status, detail);
       return Response.json({ message: "The tutor could not answer." }, { status: 502 });
     }
     return Response.json(await reply.json());
-  } catch {
-    return Response.json({ message: "The tutor service is not reachable." }, { status: 502 });
+  } catch (error) {
+    console.error("Tutor service request failed:", error);
+    return Response.json({ message: "Felix could not reach Ollama. Check the tutor service and Ollama model." }, { status: 502 });
   }
 }

@@ -112,6 +112,22 @@ class Stub:
         return self.text
 
 
+def test_wording_receives_lesson_hint_context():
+    seen = {}
+
+    class Capture:
+        def rewrite(self, message, **kwargs):
+            seen["message"] = message
+            return "Count each apple."
+
+    TutorService(wording=Capture()).respond(req(
+        event="hint_requested", exercise="Which group has three apples?",
+        hint_text="Count each apple once.", correct_answer="three apples",
+    ))
+    assert "Which group has three apples?" in seen["message"]
+    assert "Count each apple once." in seen["message"]
+
+
 def test_wording_used_when_safe():
     r = TutorService(wording=Stub("Hi Mila! Let's go!")).respond(req())
     assert r.message == "Hi Mila! Let's go!" and r.message_type == MessageType.greeting
@@ -175,6 +191,7 @@ def test_ollama_wording_with_stub_post():
     w = OllamaWording("m", post=post)
     assert w.rewrite("Hi", profile=AgeProfile.AGE_4_5, event="x", name="A") == "Hello!"
     assert seen["url"].endswith("/api/chat") and seen["payload"]["stream"] is False
+    assert "You are Felix" in seen["payload"]["messages"][0]["content"]
 
     w2 = OllamaWording("m", post=lambda *a: {"message": {"content": " "}})
     with pytest.raises(ValueError):
@@ -201,8 +218,11 @@ def test_ollama_payload_disables_thinking_and_caps_length():
         seen.update(payload)
         return {"message": {"content": "Hi!"}}
 
-    OllamaWording("m", post=post).rewrite("Hi", profile=AgeProfile.AGE_4_5, event="x", name="A")
-    assert seen["think"] is False and seen["options"]["num_predict"] == 30
+    OllamaWording("m", post=post, persona="You are Felix, a math tutor.").rewrite(
+        "Hi", profile=AgeProfile.AGE_4_5, event="x", name="A")
+    assert seen["think"] is False and seen["options"]["num_predict"] == 40
+    assert "You are Felix" in seen["messages"][0]["content"]
+    assert "Child's name: A" in seen["messages"][1]["content"]
     seen.clear()
     OllamaWording("m", post=post, think=None).rewrite("Hi", profile=AgeProfile.AGE_4_5, event="x", name="A")
     assert "think" not in seen

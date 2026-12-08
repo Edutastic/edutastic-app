@@ -41,7 +41,7 @@ export default function TutorBubble({ reply, loading = false, onHint }: Props) {
           <p className="text-lg">…</p>
         ) : (
           <>
-            <p className="text-xl font-bold">
+            <p className="text-xl font-bold text-black">
               <span aria-hidden="true">{FACE[reply.expression]} </span>
               {reply.message}
             </p>

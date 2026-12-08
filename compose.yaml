@@ -1,13 +1,12 @@
-
 services:
   db:
     image: postgres:17
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: edutastic
-      POSTGRES_PASSWORD: edutastic_dev_password
-      POSTGRES_DB: edutastic
+      POSTGRES_USER: ${POSTGRES_USER:-edutastic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edutastic_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-edutastic}
 
     ports:
       - "127.0.0.1:5433:5432"
@@ -21,5 +20,50 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://edutastic:${POSTGRES_PASSWORD:-edutastic_dev_password}@db:5432/edutastic?schema=public
+      TUTOR_URL: http://tutor:8000
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      tutor:
+        condition: service_healthy
+
+  tutor:
+    build:
+      context: .
+      dockerfile: Dockerfile.tutor
+    restart: unless-stopped
+    environment:
+      TUTOR_WORDING: ${TUTOR_WORDING:-ollama}
+      TUTOR_MODEL: ${TUTOR_MODEL:-qwen3.5:4b}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      FELIX_SYSTEM_PROMPT: ${FELIX_SYSTEM_PROMPT:-You are Felix, a friendly math tutor. Use the child's current syllabus question and authored hint. Guide the child one small step at a time without revealing an answer early. Keep replies warm, natural, and short.}
+      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-45}
+      OLLAMA_MAX_TOKENS: ${OLLAMA_MAX_TOKENS:-120}
+      TUTOR_DB: /data/progress.db
+    volumes:
+      - tutor_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   edutastic_data:
+  tutor_data:

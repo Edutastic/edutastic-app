@@ -62,12 +62,13 @@ class TutorService:
                               Expression.calm), None
 
         ex = find_exercise(req.exercise, p)
-        protect = ex.answer if ex else None
+        protect = ex.answer if ex else req.correct_answer or None
 
         if ev == Event.hint_requested:
             level = min(req.hints_used + 1, 2)
             hints = ex.hints if ex else GENERIC_HINTS[p]
-            return self._resp(req, hints[level - 1], MessageType.hint, Expression.think,
+            hint = req.hint_text or hints[level - 1]
+            return self._resp(req, hint, MessageType.hint, Expression.think,
                               hint_level=level, show_hint_button=level < 2), protect
 
         # answer_submitted
@@ -87,7 +88,7 @@ class TutorService:
 
         note = ""
         if correct:
-            msg = ex.explanation if ex else line("explain_generic", p, name)
+            msg = ex.explanation if ex else req.success_text or line("explain_generic", p, name)
             step = NextStep.next_exercise
             if req.confidence == Confidence.guessing:
                 msg = f"{msg} {line('guess_followup', p, name)}"
@@ -119,13 +120,22 @@ class TutorService:
         if self.wording is None:
             return base
         try:
-            text = self.wording.rewrite(base.message, profile=req.age_profile,
+            text = self.wording.rewrite(self._wording_context(req, base.message),
+                                        profile=req.age_profile,
                                         event=req.event.value, name=req.child_first_name)
         except Exception:
             return self._fallback(req, base)
         if not check(text, req.age_profile, protect).ok:
             return self._fallback(req, base)
-        return base.model_copy(update={"message": text})
+        return base.model_copy(update={"message": text, "message_type": base.message_type})
+
+    def _wording_context(self, req: TutorRequest, message: str) -> str:
+        if req.event == Event.hint_requested:
+            return f"Exercise: {req.exercise}. Give this hint without the answer: {message}"
+        if req.event == Event.answer_submitted:
+            result = "The child selected the correct choice." if req.is_correct else "The child selected an incorrect choice."
+            return f"Exercise: {req.exercise}. {result} Respond using this lesson feedback: {message}"
+        return message
 
     def _fallback(self, req: TutorRequest, base: TutorResponse) -> TutorResponse:
         return base.model_copy(update={"message_type": MessageType.fallback})

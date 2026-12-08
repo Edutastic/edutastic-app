@@ -88,6 +88,10 @@ class TutorRequest(BaseModel):
     # additions
     child_id: str = Field("demo", max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     hints_used: int = Field(0, ge=0, le=2)
+    hint_text: str = Field("", max_length=300)
+    success_text: str = Field("", max_length=300)
+    correct_answer: str = Field("", max_length=100)
+
 
     @field_validator("child_first_name")
     @classmethod

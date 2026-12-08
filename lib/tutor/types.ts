@@ -23,6 +23,9 @@ export type TutorClientRequest = {
   attemptNumber?: number;
   hintsUsed?: number;
   confidence?: TutorConfidence;
+  hintText?: string;
+  successText?: string;
+  correctAnswer?: string;
 };
 
 export type TutorExpression = "wave" | "think" | "cheer" | "encourage" | "calm";

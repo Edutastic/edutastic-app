@@ -1,12 +1,4 @@
-"""Optional language-model wording through a local Ollama server.
-
-The tutor works without this. When enabled, the model only REWORDS a scripted
-message; every result still goes through app.safety.check, and on any error or
-failed check the tutor uses the scripted message instead.
-
-Uses only the Python standard library for HTTP. The request shape follows
-Ollama's /api/chat endpoint; check it against the Ollama docs for your version.
-"""
+"""Age-aware Ollama wording for Felix's scripted, syllabus-grounded replies."""
 from __future__ import annotations
 
 import json
@@ -19,21 +11,27 @@ from .safety import count_words, split_sentences
 
 PostFn = Callable[[str, dict, float], dict]
 
+DEFAULT_PERSONA = (
+    "You are Felix, a friendly, patient AI math tutor for children aged 4–12. "
+    "Help the child learn through the current syllabus exercise. Use the supplied lesson hint and feedback. "
+    "Never reveal the correct answer before the child answers. Be warm, encouraging, and concise."
+)
+
 
 class Wording(Protocol):
     def rewrite(self, message: str, *, profile: AgeProfile, event: str, name: str) -> str: ...
 
 
-def system_prompt(profile: AgeProfile, message: str = "") -> str:
-    p = PROFILES[profile]
-    sentences = max(1, len(split_sentences(message))) if message else 2
+def system_prompt(profile: AgeProfile, message: str = "", persona: str = "") -> str:
+    child = PROFILES[profile]
+    sentences = max(1, len(split_sentences(message))) if message else 1
     return (
-        f"You reword one message from a math tutor to a child, {p.label}. "
-        f"Tone: {p.tone}. "
-        f"Reply with exactly {sentences} sentence(s), each at most {p.max_sentence_words} words. "
-        "Keep the same meaning. Do not add new ideas, questions, numbers, math problems or examples. "
-        "Do not praise the child unless the message already does. "
-        "Reply with the reworded message only."
+        f"{persona.strip() or DEFAULT_PERSONA} "
+        f"The child is {child.label}; use a {child.tone} tone. "
+        f"Reply in no more than {sentences} sentence(s), and no sentence may exceed {child.max_sentence_words} words. "
+        "Use the lesson information in the next message as context. Keep its teaching point, but speak naturally as Felix. "
+        "Do not add a new problem, invent lesson facts, or reveal an answer that the child has not given. "
+        "Return only Felix's short message to the child."
     )
 
 
@@ -49,26 +47,35 @@ def _http_post(url: str, payload: dict, timeout: float) -> dict:
 
 
 class OllamaWording:
-    def __init__(self, model: str, base_url: str = "http://localhost:11434",
-                 timeout: float = 8.0, post: PostFn = _http_post,
-                 think: bool | None = False, max_tokens: int = 120) -> None:
+    def __init__(
+        self,
+        model: str,
+        base_url: str = "http://localhost:11434",
+        timeout: float = 30.0,
+        post: PostFn = _http_post,
+        think: bool | None = False,
+        max_tokens: int = 120,
+        persona: str = "",
+    ) -> None:
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._post = post
-        # Some models (Qwen3 family) "think" before answering, which is slow.
-        # think=False asks Ollama to skip that; None leaves the model default.
         self.think = think
         self.max_tokens = max_tokens
+        self.persona = persona
 
     def rewrite(self, message: str, *, profile: AgeProfile, event: str, name: str) -> str:
         payload = {
             "model": self.model,
             "stream": False,
-            "options": {"temperature": 0.3, "num_predict": min(self.max_tokens, max(30, count_words(message) * 4))},
+            "options": {
+                "temperature": 0.2,
+                "num_predict": min(self.max_tokens, max(40, count_words(message) * 8)),
+            },
             "messages": [
-                {"role": "system", "content": system_prompt(profile, message)},
-                {"role": "user", "content": message},
+                {"role": "system", "content": system_prompt(profile, message, self.persona)},
+                {"role": "user", "content": f"Child's name: {name}. Lesson context and teaching point: {message}"},
             ],
         }
         if self.think is not None:

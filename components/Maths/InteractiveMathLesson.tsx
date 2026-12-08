@@ -6,6 +6,7 @@ import type { LessonModule } from "../../lib/curriculum/lessonModules";
 import { stagePath, topicPath } from "../../lib/curriculum/paths";
 import type { StageSlug } from "../../lib/curriculum/types";
 import { HearThis, LessonQuestion, narrate, stopNarration } from "./LessonQuestion";
+import LessonTutorCoach from "../Teacher/LessonTutorCoach";
 
 function TapObjects({ activity, nextHref }: {
   activity: Extract<LessonModule["guided"], { kind: "count" | "explore" }>;
@@ -179,7 +180,7 @@ export default function InteractiveMathLesson({ ageGroup, topicSlug, title, emoj
       )}
 
       {stage === "exercise" && (
-        <LessonQuestion question={lesson.exercises[roundIndex]} selected={selected} onAnswer={setSelected}>
+        <LessonTutorCoach key={lesson.exercises[roundIndex].id} question={lesson.exercises[roundIndex]} topic={title} selected={selected} onAnswer={setSelected}>
           {roundIndex < lesson.exercises.length - 1 ? (
             <button className="ed-btn ed-btn-mint" type="button" onClick={() => {
               stopNarration();
@@ -187,7 +188,7 @@ export default function InteractiveMathLesson({ ageGroup, topicSlug, title, emoj
               setRoundIndex(roundIndex + 1);
             }}>Next exercise →</button>
           ) : <Link className="ed-btn ed-btn-mint" href={stagePath(ageGroup, topicSlug, "test")}>Start test →</Link>}
-        </LessonQuestion>
+        </LessonTutorCoach>
       )}
 
       {stage === "test" && (
