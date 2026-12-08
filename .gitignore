@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -10,36 +8,37 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# tests and coverage
 /coverage
 
 # next.js
 /.next/
 /out/
-
-# production
 /build
 
 # misc
 .DS_Store
 *.pem
 
-# debug
+# logs and debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# local environment secrets
 .env*
 !.env.example
-.env.example
 
-# vercel
+# vercel and typescript
 .vercel
-
-# typescript
 *.tsbuildinfo
 next-env.d.ts
 
+# generated prisma client and local tutor runtime data
 /lib/generated/prisma
+/tutor-service/.venv/
+/tutor-service/**/__pycache__/
+/tutor-service/**/*.py[cod]
+/tutor-service/.pytest_cache/
+/tutor-service/progress.db

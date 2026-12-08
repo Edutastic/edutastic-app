@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { useChildProfiles } from "../Shared/ChildProfileContext";
 import TutorBubble from "../Tutor/TutorBubble";
+import LessonChat from "./LessonChat";
 import { askTutor } from "../../lib/tutor/client";
 import type { TutorClientRequest, TutorReply } from "../../lib/tutor/types";
 import type { Question } from "../../lib/curriculum/lessonModules";
@@ -25,8 +26,8 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
   const [errorState, setErrorState] = useState<{ questionId: string; message: string }>({ questionId: question.id, message: "" });
   const [attemptState, setAttemptState] = useState<{ questionId: string; count: number }>({ questionId: question.id, count: 0 });
   const [hintState, setHintState] = useState<{ questionId: string; count: number }>({ questionId: question.id, count: 0 });
-  const [chatText, setChatText] = useState("");
-  const [conversation, setConversation] = useState<{ from: "child" | "felix"; text: string }[]>([]);
+
+
   const reply = replyState?.questionId === question.id ? replyState.reply : null;
   const loading = loadingState.questionId === question.id && loadingState.loading;
   const error = errorState.questionId === question.id ? errorState.message : "";
@@ -75,6 +76,7 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
     });
   }
 
+  /* lesson chat is handled by LessonChat */
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const message = chatText.trim();
