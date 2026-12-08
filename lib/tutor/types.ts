@@ -1,6 +1,3 @@
-// Shapes of the request and response of the tutor service (tutor-service/app/models.py).
-// Only the fields the app needs are listed here.
-
 export type TutorEvent =
   | "session_start"
   | "diagnostic_start"
@@ -13,7 +10,7 @@ export type TutorEvent =
 
 export type TutorConfidence = "sure" | "not_sure" | "guessing" | "none";
 
-/** What a page sends to /api/tutor. The child's name and age group come from the database, not from the page. */
+/** The child identity is resolved server-side from the authenticated parent profile. */
 export type TutorClientRequest = {
   childProfileId: string;
   event: TutorEvent;

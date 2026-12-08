@@ -1,9 +1,4 @@
-"""Request and response models.
-
-They follow the interface tables in the Design document, section 12.
-Fields marked "addition" are not in that document yet and need to be agreed
-with the group (see README, "Changes to propose to the group").
-"""
+"""Tutor request and response schemas."""
 from __future__ import annotations
 
 import re
@@ -77,6 +72,7 @@ _NAME = re.compile(r"[^\W\d_](?:[^\W\d_]|[' -])*")
 class TutorRequest(BaseModel):
     child_first_name: str = Field(min_length=1, max_length=30)
     age_profile: AgeProfile
+    age_group: Optional[AgeProfile] = None
     event: Event
     math_topic: str = Field("", max_length=80)
     math_level: int = Field(1, ge=1, le=5)
@@ -86,7 +82,6 @@ class TutorRequest(BaseModel):
     attempt_number: int = Field(1, ge=1)
     confidence: Confidence = Confidence.none
     last_session_summary: str = Field("", max_length=300)
-    # additions
     child_id: str = Field("demo", max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     hints_used: int = Field(0, ge=0, le=2)
     age_group: Optional[AgeProfile] = None
@@ -94,7 +89,7 @@ class TutorRequest(BaseModel):
     success_text: str = Field("", max_length=300)
     correct_answer: str = Field("", max_length=100)
     child_message: str = Field("", max_length=300)
-
+    child_message: str = Field("", max_length=300)
 
     @field_validator("child_first_name")
     @classmethod
@@ -114,6 +109,5 @@ class TutorResponse(BaseModel):
     read_aloud: bool = False
     next_step: NextStep = NextStep.stay
     progress_note: str = ""
-    # additions
     mastery_state: Optional[MasteryState] = None
     mastery_probability: Optional[float] = None

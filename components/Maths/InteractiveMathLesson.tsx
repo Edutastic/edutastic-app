@@ -6,6 +6,7 @@ import type { LessonModule } from "../../lib/curriculum/lessonModules";
 import { stagePath, topicPath } from "../../lib/curriculum/paths";
 import type { StageSlug } from "../../lib/curriculum/types";
 import { HearThis, LessonQuestion, narrate, stopNarration } from "./LessonQuestion";
+import LessonTutorCoach from "../Teacher/LessonTutorCoach";
 
 function TapObjects({ activity, nextHref }: {
   activity: Extract<LessonModule["guided"], { kind: "count" | "explore" }>;
@@ -64,7 +65,6 @@ function SplitBerries({ prompt, nextHref }: { prompt: string; nextHref: string }
     if (complete) return;
     const first = left + Number(plate === "left");
     const second = right + Number(plate === "right");
-    // Reserve the last berry for an empty plate so the whole is split into two parts.
     if (remaining === 1 && (!first || !second)) {
       narrate("Put the last berry on the empty plate.");
       return;
@@ -179,11 +179,7 @@ export default function InteractiveMathLesson({ ageGroup, topicSlug, title, emoj
       )}
 
       {stage === "exercise" && (
-<<<<<<< Updated upstream
-        <LessonQuestion question={lesson.exercises[roundIndex]} selected={selected} onAnswer={setSelected}>
-=======
         <LessonTutorCoach key={lesson.exercises[roundIndex].id} question={lesson.exercises[roundIndex]} topic={title} ageGroup={ageGroup} selected={selected} onAnswer={setSelected}>
->>>>>>> Stashed changes
           {roundIndex < lesson.exercises.length - 1 ? (
             <button className="ed-btn ed-btn-mint" type="button" onClick={() => {
               stopNarration();
@@ -191,7 +187,7 @@ export default function InteractiveMathLesson({ ageGroup, topicSlug, title, emoj
               setRoundIndex(roundIndex + 1);
             }}>Next exercise →</button>
           ) : <Link className="ed-btn ed-btn-mint" href={stagePath(ageGroup, topicSlug, "test")}>Start test →</Link>}
-        </LessonQuestion>
+        </LessonTutorCoach>
       )}
 
       {stage === "test" && (

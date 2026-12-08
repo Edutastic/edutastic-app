@@ -18,7 +18,7 @@ type Props = {
   children?: ReactNode;
 };
 
-/** Uses the syllabus question and its own hint/success text while retaining the team's renderer. */
+/** Connects syllabus answer choices and their authored hints to Felix. */
 export default function LessonTutorCoach({ question, topic, ageGroup, selected, onAnswer, children }: Props) {
   const { activeProfile, profilesLoading } = useChildProfiles();
   const [replyState, setReplyState] = useState<{ questionId: string; reply: TutorReply } | null>(null);
@@ -26,8 +26,6 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
   const [errorState, setErrorState] = useState<{ questionId: string; message: string }>({ questionId: question.id, message: "" });
   const [attemptState, setAttemptState] = useState<{ questionId: string; count: number }>({ questionId: question.id, count: 0 });
   const [hintState, setHintState] = useState<{ questionId: string; count: number }>({ questionId: question.id, count: 0 });
-
-
   const reply = replyState?.questionId === question.id ? replyState.reply : null;
   const loading = loadingState.questionId === question.id && loadingState.loading;
   const error = errorState.questionId === question.id ? errorState.message : "";
@@ -40,13 +38,8 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
     try {
       const result = await askTutor(request);
       setReplyState({ questionId: question.id, reply: result });
-      return result;
-    } catch (error) {
-      setErrorState({
-        questionId: question.id,
-        message: error instanceof Error ? error.message : "Felix could not connect to the tutor service.",
-      });
-      return null;
+    } catch (cause) {
+      setErrorState({ questionId: question.id, message: cause instanceof Error ? cause.message : "Felix could not connect." });
     } finally {
       setLoadingState({ questionId: question.id, loading: false });
     }
@@ -58,7 +51,6 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
       setErrorState({ questionId: question.id, message: "Select a child profile to ask Felix for help." });
       return;
     }
-
     const attemptNumber = attempts + 1;
     setAttemptState({ questionId: question.id, count: attemptNumber });
     void requestTutor({
@@ -76,39 +68,11 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
     });
   }
 
-  /* lesson chat is handled by LessonChat */
-  async function sendMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = chatText.trim();
-    if (!message || loading) return;
-    if (!activeProfile) {
-      setErrorState({ questionId: question.id, message: "Select a child profile to chat with Felix." });
-      return;
-    }
-
-    setChatText("");
-    setConversation((items) => [...items, { from: "child", text: message }]);
-    const answerBeforeChat = await requestTutor({
-      childProfileId: activeProfile.id,
-      event: "child_message",
-      mathTopic: topic,
-      ageGroup,
-      exercise: question.prompt,
-      childMessage: message,
-      hintText: question.hint,
-      correctAnswer: question.choices[question.correct].label,
-    });
-    if (answerBeforeChat) {
-      setConversation((items) => [...items, { from: "felix", text: answerBeforeChat.message }]);
-    }
-  }
-
   function askForHint() {
     if (!activeProfile) {
       setErrorState({ questionId: question.id, message: "Select a child profile to ask Felix for help." });
       return;
     }
-
     void requestTutor({
       childProfileId: activeProfile.id,
       event: "hint_requested",
@@ -124,30 +88,12 @@ export default function LessonTutorCoach({ question, topic, ageGroup, selected, 
 
   return (
     <div className="space-y-4">
-      <LessonQuestion question={question} selected={selected} onAnswer={handleAnswer}>
-        {children}
-      </LessonQuestion>
-      {conversation.length > 0 && (
-        <div className="space-y-2" aria-live="polite" aria-label="Felix chat">
-          {conversation.map((message, index) => (
-            <p key={`${question.id}-${index}`} className={`max-w-[90%] rounded-2xl px-4 py-3 font-semibold text-black ${message.from === "child" ? "ml-auto bg-bolt-100" : "mr-auto border-2 border-grape-200 bg-white"}`}>
-              {message.from === "felix" && <span className="font-bold">Felix: </span>}{message.text}
-            </p>
-          ))}
-        </div>
-      )}
+      <LessonQuestion question={question} selected={selected} onAnswer={handleAnswer}>{children}</LessonQuestion>
       <TutorBubble reply={reply} loading={loading} onHint={askForHint} />
-      <form className="flex items-center gap-3" onSubmit={sendMessage}>
-        <label htmlFor={`felix-message-${question.id}`} className="sr-only">Message Felix about this lesson</label>
-        <input id={`felix-message-${question.id}`} className="ed-input text-black" value={chatText}
-          onChange={(event) => setChatText(event.target.value)} maxLength={300}
-          placeholder="Type a message to Felix…" disabled={loading} />
-        <button type="submit" className="ed-btn ed-btn-bolt" disabled={loading || !chatText.trim()}>Send</button>
-      </form>
       {error && <p className="ed-error text-sm" role="alert">{error}</p>}
-      {!profilesLoading && !activeProfile && (
-        <p className="text-sm text-ink-soft">Select a child profile to start Felix.</p>
-      )}
+      {!profilesLoading && !activeProfile && <p className="text-sm text-ink-soft">Select a child profile to start Felix.</p>}
+      <LessonChat topic={topic} ageGroup={ageGroup} exercise={question.prompt}
+        hint={question.hint} correctAnswer={question.choices[question.correct].label} />
     </div>
   );
 }

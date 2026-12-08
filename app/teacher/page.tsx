@@ -27,9 +27,9 @@ export default function TeacherPage() {
               Meet <span className="text-sun-400">Felix</span>, your learning buddy
             </h1>
             <p className="max-w-lg text-lg text-white/85">
-              Soon you&apos;ll be able to chat with a friendly teacher who helps you learn at your own pace.
+              Chat with Felix, your learning buddy. He can help with the math lessons and syllabus on this site.
             </p>
-            <span className="ed-chip ed-chip-sun">🚧 Coming soon</span>
+            <span className="ed-chip ed-chip-sun">✨ Ready to learn</span>
           </div>
           <div className="flex justify-center">
             <Mascot size={220} className="ed-float drop-shadow-xl" />
