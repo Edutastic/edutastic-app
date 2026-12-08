@@ -277,7 +277,7 @@ export default function AccountContent({
             </div>
           ) : (
             <p className="rounded-2xl bg-surface-2 p-4 font-semibold text-ink-soft">
-              Add your first child profile to get started.
+              Add a child profile to start playing. Parents can&apos;t play, so Edutastic needs at least one child profile before any game or lesson opens.
             </p>
           )}
 
