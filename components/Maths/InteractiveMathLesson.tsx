@@ -145,7 +145,7 @@ export default function InteractiveMathLesson({ ageGroup, topicSlug, title, emoj
       <Link href={topicHref} className="ed-chip ed-chip-solid no-underline">← {title}</Link>
       <header className="ed-card flex items-center justify-between gap-4 p-5 sm:p-6">
         <div>
-          <p className="font-display text-sm font-semibold text-ink-soft">Ages 4–5 · {title}</p>
+          <p className="font-display text-sm font-semibold text-ink-soft">Ages {ageGroup} · {title}</p>
           <h1 className="mt-1 text-3xl font-bold">{heading}</h1>
         </div>
         <span className="text-5xl" aria-hidden="true">{emoji}</span>
@@ -179,7 +179,11 @@ export default function InteractiveMathLesson({ ageGroup, topicSlug, title, emoj
       )}
 
       {stage === "exercise" && (
+<<<<<<< Updated upstream
         <LessonQuestion question={lesson.exercises[roundIndex]} selected={selected} onAnswer={setSelected}>
+=======
+        <LessonTutorCoach key={lesson.exercises[roundIndex].id} question={lesson.exercises[roundIndex]} topic={title} ageGroup={ageGroup} selected={selected} onAnswer={setSelected}>
+>>>>>>> Stashed changes
           {roundIndex < lesson.exercises.length - 1 ? (
             <button className="ed-btn ed-btn-mint" type="button" onClick={() => {
               stopNarration();

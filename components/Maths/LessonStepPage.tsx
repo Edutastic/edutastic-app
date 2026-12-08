@@ -9,7 +9,7 @@ export default function LessonStepPage({ ageGroup, topicSlug, topic, stageSlug }
   topic: Topic;
   stageSlug: StageSlug;
 }) {
-  const lesson = Object.hasOwn(modules, topicSlug) ? modules[topicSlug] : undefined;
+  const lesson = modules[ageGroup]?.[topicSlug];
   if (!lesson) notFound();
 
   return (

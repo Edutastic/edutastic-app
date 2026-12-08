@@ -25,7 +25,54 @@ const placeholderMessages: TeacherMessage[] = [
 
 type Props = { messages?: TeacherMessage[]; enabled?: boolean };
 
+<<<<<<< Updated upstream
 export default function TeacherPanel({ messages = placeholderMessages, enabled = false }: Props) {
+=======
+export default function TeacherPanel({ enabled = true }: Props) {
+  const router = useRouter();
+  const { activeProfile, profilesLoading } = useChildProfiles();
+  const [reply, setReply] = useState<TutorReply | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  function openLesson(stage: "tutorial" | "exercise") {
+    if (!activeProfile) {
+      setError("Choose or create a child profile first.");
+      return;
+    }
+
+    const ageGroup = activeProfile.ageGroupKey;
+    const topics = curriculum[ageGroup];
+    const topicSlug = topics ? Object.keys(topics)[0] : undefined;
+    if (!topicSlug) {
+      setError(`Lessons for ages ${ageGroup} are not available yet.`);
+      return;
+    }
+
+    router.push(stagePath(ageGroup, topicSlug, stage));
+  }
+
+  const send = useCallback(async (request: TutorClientRequest) => {
+    setLoading(true);
+    setError("");
+    try {
+      setReply(await askTutor(request));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Felix could not connect to the tutor service.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (profilesLoading || !activeProfile) return;
+    const timer = window.setTimeout(() => {
+      void send({ childProfileId: activeProfile.id, event: "session_start" });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [activeProfile, profilesLoading, send]);
+
+>>>>>>> Stashed changes
   return (
     <section className="ed-card overflow-hidden" aria-label="AI Teacher chat (placeholder)">
       <header className="flex items-center gap-3 bg-grape-600 px-5 py-3 text-white">
